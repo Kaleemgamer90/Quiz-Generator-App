@@ -10,7 +10,6 @@ st.set_page_config(page_title="AI Quiz Generator", page_icon="🧠", layout="cen
 st.title("🧠 AI Quiz Generator")
 st.caption("Generate interactive multiple-choice quizzes powered by Groq")
 
-# Get API key from environment or sidebar input
 env_key = os.getenv("GROQ_API_KEY", "")
 with st.sidebar:
     st.header("Configuration")
@@ -32,12 +31,11 @@ with st.sidebar:
     )
 
 if not api_key:
-    st.info("Enter your **GROQ_API_KEY** in the sidebar or a `.env` file to get started.")
+    st.info("Enter your **GROQ_API_KEY** in the sidebar or environment variables to get started.")
     st.stop()
 
 client = Groq(api_key=api_key)
 
-# Quiz setup form
 with st.form("quiz_setup"):
     topic = st.text_input("Topic or study material", placeholder="e.g., Python decorators, World War II, Photosynthesis")
     col1, col2 = st.columns(2)
@@ -55,9 +53,7 @@ def generate_quiz(quiz_topic: str, count: int, level: str, model_name: str) -> l
         '"answer": "A) ...", "explanation": "..."}]}. '
         "Each item must have exactly 4 distinct options, and 'answer' must match one option string."
     )
-    user_prompt = (
-        f"Create a {level} multiple-choice quiz with {count} questions about: {quiz_topic}."
-    )
+    user_prompt = f"Create a {level} multiple-choice quiz with {count} questions about: {quiz_topic}."
 
     completion = client.chat.completions.create(
         model=model_name,
@@ -89,7 +85,6 @@ if submitted:
             except Exception as exc:
                 st.error(f"Could not generate quiz: {exc}")
 
-# Render active quiz
 if "quiz" in st.session_state and st.session_state.quiz:
     st.divider()
     st.subheader(f"Quiz: {st.session_state.quiz_topic}")
@@ -127,6 +122,11 @@ if "quiz" in st.session_state and st.session_state.quiz:
                 st.success(f"**Q{idx + 1}:** Correct! ({picked})")
             else:
                 st.error(f"**Q{idx + 1}:** Your answer: {picked or 'No answer'} | Correct: **{correct}**")
+
+            if explanation:
+                st.caption(f"Explanation: {explanation}")
+
+        st.metric("Final Score", f"{score} / {len(questions)}")
 
             if explanation:
                 st.caption(f"Explanation: {explanation}")

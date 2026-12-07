@@ -17,17 +17,17 @@ with st.sidebar:
         "Groq API Key",
         value=env_key,
         type="password",
-        help="Get a free API key from console.groq.com",
+        help="Get an API key from console.groq.com",
     )
     model = st.selectbox(
         "Model",
         options=[
-            "llama-3.1-8b-instant",
-            "llama-3.3-70b-versatile",
+            "openai/gpt-oss-120b",
             "openai/gpt-oss-20b",
+            "llama-3.1-8b-instant",
         ],
         index=0,
-        help="llama-3.1-8b-instant offers high free-tier token limits and fast responses.",
+        help="Defaults to openai/gpt-oss-120b on Groq.",
     )
 
 if not api_key:
